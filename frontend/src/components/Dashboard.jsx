@@ -75,7 +75,7 @@ export function Dashboard({ onCreateNew, onViewCampaign }) {
                   <span>Goal: {campaign.goal}</span>
                   <span>Budget: ${campaign.budget?.toLocaleString()}</span>
                   <span>Created: {new Date(campaign.createdAt).toLocaleDateString()}</span>
-                  <span className={`status-badge status-${campaign.status?.toLowerCase() || 'pending'}`} style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', marginBottom: 0 }}>
+                  <span className={`status-badge status-${campaign.status?.toLowerCase() || 'pending'}`}>
                     {campaign.status}
                   </span>
                 </div>
