@@ -1,0 +1,152 @@
+.dashboard {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.dashboard-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.create-button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-base);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.create-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.campaigns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.campaign-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: var(--transition-base);
+}
+
+.campaign-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.campaign-info {
+  flex: 1;
+}
+
+.campaign-product {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.campaign-meta {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.campaign-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: 1.5rem;
+}
+
+.action-button {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-base);
+  border: 1px solid transparent;
+}
+
+.view-button {
+  background: var(--bg-surface-alt);
+  color: var(--primary);
+  border-color: var(--border-color);
+}
+
+.view-button:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.delete-button {
+  background: transparent;
+  color: var(--error);
+  border-color: var(--border-color);
+}
+
+.delete-button:hover {
+  background: var(--error-bg);
+  border-color: var(--error-bg);
+}
+
+.empty-dashboard {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--bg-surface-alt);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-color);
+}
+
+.empty-dashboard p {
+  margin: 1rem 0 0 0;
+  font-size: 1.1rem;
+}
+
+.dashboard-loading {
+  display: flex;
+  justify-content: center;
+  padding: 4rem;
+}
+
+.dashboard-error {
+  padding: 1rem;
+  background: var(--error-bg);
+  color: var(--error);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
