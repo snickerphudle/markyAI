@@ -2,37 +2,88 @@
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
   padding: 0;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-delight);
   border: 1px solid var(--border-color);
-  overflow: hidden;
+  overflow: visible; /* Changed to visible for popover */
 }
 
 .results-header {
-  padding: 2rem 2rem 1.5rem 2rem;
+  padding: 2.5rem 3rem;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
 }
 
 .results-header h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.info-toggle-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  width: fit-content;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: var(--transition-base);
+}
+
+.info-toggle-button:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.campaign-details-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xl);
+  z-index: 100;
+  min-width: 300px;
+  animation: fadeInUp 0.2s ease-out;
+}
+
+.status-text-small {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-top: 0.5rem;
 }
 
 .campaign-id {
   display: block;
-  margin: 0.5rem 0 0 0;
+  margin: 0;
   color: var(--text-tertiary);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-family: 'JetBrains Mono', monospace;
   background: var(--bg-surface-alt);
-  padding: 0.25rem 0.5rem;
+  padding: 0.5rem;
   border-radius: var(--radius-sm);
-  width: fit-content;
+  width: 100%;
+  word-break: break-all;
 }
 
 .close-button {

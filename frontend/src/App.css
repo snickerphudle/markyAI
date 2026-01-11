@@ -20,19 +20,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 0;
+  padding: 2rem 0;
   /* Removed background and shadow for a cleaner, flatter look */
 }
 
 .header-content h1 {
   margin: 0;
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--primary);
-  /* Removed gradient */
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  font-size: 3.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 50%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  letter-spacing: -0.04em;
+  transition: var(--transition-bounce);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+.header-content:hover h1 {
+  transform: scale(1.02) rotate(-1deg);
+  filter: drop-shadow(0 10px 15px rgba(37, 99, 235, 0.2));
 }
 
 .tagline {
@@ -42,31 +51,6 @@
   font-weight: 500;
 }
 
-.health-status {
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.875rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: var(--transition-base);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-}
-
-.health-status.healthy {
-  color: var(--success);
-  border-color: var(--success-bg);
-  background: var(--success-bg);
-}
-
-.health-status.unhealthy {
-  color: var(--error);
-  border-color: var(--error-bg);
-  background: var(--error-bg);
-}
 
 /* Error Banner */
 .error-banner {
@@ -195,20 +179,21 @@
   border-radius: var(--radius-md);
   font-size: 0.95rem;
   font-weight: 600;
-  transition: var(--transition-base);
+  transition: var(--transition-bounce);
   margin-bottom: 2rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
 }
 
 .new-campaign-button:hover {
   background: var(--bg-surface);
   border-color: var(--accent);
   color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-lg);
 }
 
 /* Footer */

@@ -72,14 +72,9 @@ function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-content" style={{ cursor: 'pointer' }} onClick={handleBackToDashboard}>
-          <h1>🎯 Marky AI</h1>
+          <h1>Marky AI</h1>
           <p className="tagline">Autonomous Marketing Campaign Creation</p>
         </div>
-        {healthStatus && (
-          <div className={`health-status ${healthStatus.status === 'healthy' ? 'healthy' : 'unhealthy'}`}>
-            {healthStatus.status === 'healthy' ? '✓' : '✗'} {healthStatus.mongodb || healthStatus.status}
-          </div>
-        )}
       </header>
 
       <main className="app-main">

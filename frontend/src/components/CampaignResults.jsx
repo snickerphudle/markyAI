@@ -3,6 +3,7 @@ import './CampaignResults.css';
 
 export function CampaignResults({ campaignData, onClose }) {
   const [activeTab, setActiveTab] = useState('overview');
+  const [showInfo, setShowInfo] = useState(false);
 
   if (!campaignData) return null;
 
@@ -19,19 +20,27 @@ export function CampaignResults({ campaignData, onClose }) {
   ];
 
   return (
-    <div className="campaign-results">
+    <div className="campaign-results animate-fade-in">
       <div className="results-header">
-        <div>
+        <div className="header-left">
           <h2>Campaign Results</h2>
-          <p className="campaign-id">ID: {campaignId}</p>
+          <button 
+            className="info-toggle-button"
+            onClick={() => setShowInfo(!showInfo)}
+          >
+            {showInfo ? 'Hide Info' : 'More Info'}
+          </button>
+          
+          {showInfo && (
+             <div className="campaign-details-popover animate-fade-in">
+               <p className="campaign-id">ID: {campaignId}</p>
+               <p className="status-text-small">Status: {campaign?.status || 'Completed'}</p>
+             </div>
+          )}
         </div>
         {onClose && (
           <button onClick={onClose} className="close-button">✕</button>
         )}
-      </div>
-
-      <div className="status-badge status-completed">
-        ✓ {campaign?.status || 'Completed'}
       </div>
 
       {orchestration && (

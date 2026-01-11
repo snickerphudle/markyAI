@@ -1,8 +1,8 @@
 .dashboard {
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow-lg);
+  padding: 3rem;
+  box-shadow: var(--shadow-delight);
   border: 1px solid var(--border-color);
 }
 
@@ -10,26 +10,27 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 }
 
 .dashboard-header h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .create-button {
   background: var(--primary);
   color: white;
   border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-md);
+  padding: 1rem 2rem;
+  border-radius: var(--radius-pill);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: var(--transition-base);
+  transition: var(--transition-bounce);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -38,31 +39,32 @@
 
 .create-button:hover {
   background: var(--primary-hover);
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.02);
   box-shadow: var(--shadow-lg);
 }
 
 .campaigns-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .campaign-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
+  padding: 2rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  transition: var(--transition-base);
+  border-radius: var(--radius-lg);
+  transition: var(--transition-bounce);
+  cursor: pointer;
 }
 
 .campaign-card:hover {
   border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px) scale(1.01);
 }
 
 .campaign-info {
