@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import { getCampaign } from '../models/Campaign.js';
 import { getCreative, updateSelectedCreative } from '../models/Creative.js';
 import { createPendingAsset, createAsset, markAssetAsFailed, updateAsset } from '../models/Asset.js';
+import { addAgentMessage } from '../models/Campaign.js';
 import { getDatabase } from '../db/mongo.js';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -99,6 +100,7 @@ export async function runAssetGeneratorAgent(campaignId) {
     }
 
     console.log(`[Asset Generator] Generating carousel assets for concept: "${selectedConcept.concept}"`);
+    await addAgentMessage(db, campaignId, 'Asset Generator', 'I\'m firing up the image generators now. Creating high-res assets for the selected carousel concept...');
 
     // Create pending asset document to track generation
     await createPendingAsset(db, campaignId, 'carousel', selectedConcept.id);
@@ -289,6 +291,8 @@ Respond with JSON ONLY:
 
   // Update the pending asset we created earlier
   await updateAsset(db, campaignId, assetData);
+
+  await addAgentMessage(db, campaignId, 'Asset Generator', `Assets generated and looking sharp! I've created ${successfulCount} images for the carousel.`);
 
   console.log(`[Asset Generator] ✓ Carousel assets generated: ${successfulCount}/${generatedImages.length} successful`);
   

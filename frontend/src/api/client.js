@@ -26,6 +26,24 @@ export const apiClient = {
     return response.json();
   },
 
+  // Resume a campaign with user answer
+  async resumeCampaign(campaignId, answer) {
+    const response = await fetch(`${API_BASE_URL}/api/campaign/${campaignId}/resume`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ answer }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || error.error || 'Failed to resume campaign');
+    }
+
+    return response.json();
+  },
+
   // Get campaign by ID
   async getCampaign(campaignId) {
     const response = await fetch(`${API_BASE_URL}/api/campaign/${campaignId}`);

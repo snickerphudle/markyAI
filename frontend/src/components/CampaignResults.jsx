@@ -119,6 +119,15 @@ export function CampaignResults({ campaignData, onClose }) {
               <h3>Success Metrics</h3>
               <p>{campaign.brief.successMetrics}</p>
             </div>
+             {campaign.question && (
+               <div className="brief-section highlight">
+                 <h3>Clarifying Question</h3>
+                 <p className="question-text">{campaign.question}</p>
+                 {campaign.messages && campaign.messages.find(m => m.sender === 'User') && (
+                   <p className="answer-text"><strong>User Answer:</strong> {campaign.messages.find(m => m.sender === 'User').content}</p>
+                 )}
+               </div>
+             )}
           </div>
         )}
 

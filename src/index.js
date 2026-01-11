@@ -7,7 +7,7 @@ import { getCreative } from './models/Creative.js';
 import { getCopy } from './models/Copy.js';
 import { getAsset } from './models/Asset.js';
 import { getTransactionHistory, getTransactionSummary } from './models/Transaction.js';
-import { runCampaignOrchestration } from './orchestrator.js';
+import { startCampaignOrchestration, resumeCampaignOrchestration } from './orchestrator.js';
 
 dotenv.config();
 
@@ -70,15 +70,7 @@ const PORT = process.env.PORT || 3000;
 
 /**
  * POST /api/campaign/create
- * Creates a new campaign and runs full orchestration
- * 
- * Body:
- * {
- *   productDescription: string,
- *   brandWebsite: string (optional),
- *   budget: number,
- *   goal: string (e.g., "awareness", "CTR", "conversions")
- * }
+ * Creates a new campaign and starts Phase 1 (Strategy)
  */
 app.post('/api/campaign/create', async (req, res) => {
   try {
@@ -103,47 +95,54 @@ app.post('/api/campaign/create', async (req, res) => {
 
     console.log(`\n📝 Campaign created: ${campaign.campaignId}`);
 
-    // Run full orchestration (all agents)
-    const orchestrationResult = await runCampaignOrchestration(campaign.campaignId);
-
-    // Fetch complete campaign data from MongoDB
-    const fullCampaign = await getCampaign(db, campaign.campaignId);
-    const creative = await getCreative(db, campaign.campaignId);
-    const asset = await getAsset(db, campaign.campaignId);
-    const copy = await getCopy(db, campaign.campaignId);
-    const transactions = await getTransactionHistory(db, campaign.campaignId);
+    // Start Phase 1 Orchestration (async, don't await)
+    startCampaignOrchestration(campaign.campaignId).catch(err => console.error('Phase 1 Error:', err));
 
     res.json({
       success: true,
       campaignId: campaign.campaignId,
-      campaign: {
-        input: fullCampaign.brandInput,
-        brief: fullCampaign.campaignBrief,
-        status: fullCampaign.status
-      },
-      creative: creative ? {
-        concepts: creative.concepts,
-        selected: creative.concepts.find(c => c.id === creative.selectedConcept),
-        selectionRationale: creative.selectionRationale
-      } : null,
-      assets: asset || null,
-      copy: copy ? {
-        captions: copy.captions,
-        ctas: copy.ctas
-      } : null,
-      mediaBuying: orchestrationResult.steps.mediaBuyer?.summary || null,
-      auditTrail: transactions,
-      orchestration: {
-        duration: orchestrationResult.duration,
-        stepsCompleted: Object.keys(orchestrationResult.steps).length,
-        totalSteps: 5
-      }
+      status: 'pending',
+      message: 'Campaign initialized. Agents are starting strategy phase.'
     });
 
   } catch (error) {
     console.error('Campaign creation error:', error);
     res.status(500).json({
       error: 'Campaign creation failed',
+      message: error.message
+    });
+  }
+});
+
+/**
+ * POST /api/campaign/:campaignId/resume
+ * Resumes campaign with user answer (Phase 2)
+ */
+app.post('/api/campaign/:campaignId/resume', async (req, res) => {
+  try {
+    const { campaignId } = req.params;
+    const { answer } = req.body;
+
+    if (!answer) {
+      return res.status(400).json({ error: 'Answer is required' });
+    }
+
+    console.log(`\n📝 Resuming campaign: ${campaignId} with answer: "${answer}"`);
+
+    // Start Phase 2 Orchestration (async)
+    resumeCampaignOrchestration(campaignId, answer).catch(err => console.error('Phase 2 Error:', err));
+
+    res.json({
+      success: true,
+      campaignId,
+      status: 'processing',
+      message: 'Campaign resumed. Agents are executing creative and media buying.'
+    });
+
+  } catch (error) {
+    console.error('Campaign resume error:', error);
+    res.status(500).json({
+      error: 'Campaign resume failed',
       message: error.message
     });
   }
@@ -225,7 +224,9 @@ app.get('/api/campaign/:campaignId', async (req, res) => {
         input: campaign.brandInput,
         brief: campaign.campaignBrief,
         status: campaign.status,
-        createdAt: campaign.createdAt
+        createdAt: campaign.createdAt,
+        question: campaign.strategistQuestion, // Expose question
+        messages: campaign.messages // Expose chat log
       },
       creative: creative ? {
         concepts: creative.concepts,
@@ -273,6 +274,7 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     endpoints: {
       create: 'POST /api/campaign/create',
+      resume: 'POST /api/campaign/:campaignId/resume',
       list: 'GET /api/campaigns',
       get: 'GET /api/campaign/:campaignId',
       delete: 'DELETE /api/campaign/:campaignId',
@@ -305,6 +307,7 @@ const server = app.listen(PORT, () => {
 🚀 Server running on http://localhost:${PORT}
 📡 API endpoints:
    POST   /api/campaign/create
+   POST   /api/campaign/:campaignId/resume
    GET    /api/campaigns
    GET    /api/campaign/:campaignId
    DELETE /api/campaign/:campaignId

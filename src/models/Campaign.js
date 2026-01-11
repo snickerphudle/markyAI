@@ -21,9 +21,20 @@ export const CampaignSchema = {
     successMetrics: String,
     completedAt: Date
   },
+  
+  // Interaction (NEW)
+  strategistQuestion: String,
+  userAnswer: String,
+
+  // Agent Chat Logs (NEW)
+  messages: [{
+    sender: String, // 'Strategist', 'Creative', etc.
+    content: String,
+    timestamp: Date
+  }],
 
   // Metadata
-  status: String, // 'pending', 'brief_ready', 'creative_ready', 'copy_ready', 'media_ready', 'completed'
+  status: String, // 'pending', 'waiting_for_input', 'brief_ready', 'creative_ready', 'copy_ready', 'media_ready', 'completed'
   campaignId: String // Unique identifier
 };
 
@@ -39,6 +50,7 @@ export async function createCampaign(db, brandInput) {
       ...brandInput,
       createdAt: new Date()
     },
+    messages: [], // Initialize empty messages array
     status: 'pending',
     createdAt: new Date()
   };
@@ -48,18 +60,55 @@ export async function createCampaign(db, brandInput) {
 }
 
 /**
+ * Add a message to the campaign chat log
+ */
+export async function addAgentMessage(db, campaignId, sender, content) {
+  await db.collection('campaigns').updateOne(
+    { campaignId },
+    {
+      $push: {
+        messages: {
+          sender,
+          content,
+          timestamp: new Date()
+        }
+      }
+    }
+  );
+}
+
+/**
  * Update campaign brief (from Strategist Agent)
  */
-export async function updateCampaignBrief(db, campaignId, brief) {
+export async function updateCampaignBrief(db, campaignId, brief, question = null) {
+  const updates = {
+    campaignBrief: {
+      ...brief,
+      completedAt: new Date()
+    },
+    status: question ? 'waiting_for_input' : 'brief_ready'
+  };
+  
+  if (question) {
+    updates.strategistQuestion = question;
+  }
+
+  await db.collection('campaigns').updateOne(
+    { campaignId },
+    { $set: updates }
+  );
+}
+
+/**
+ * Update campaign with user answer and resume status
+ */
+export async function submitUserAnswer(db, campaignId, answer) {
   await db.collection('campaigns').updateOne(
     { campaignId },
     {
       $set: {
-        campaignBrief: {
-          ...brief,
-          completedAt: new Date()
-        },
-        status: 'brief_ready'
+        userAnswer: answer,
+        status: 'brief_ready' // Resume flow
       }
     }
   );

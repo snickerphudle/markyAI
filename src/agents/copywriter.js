@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { getCampaign } from '../models/Campaign.js';
+import { getCampaign, addAgentMessage } from '../models/Campaign.js';
 import { getCreative } from '../models/Creative.js';
 import { createCopy } from '../models/Copy.js';
 import { getDatabase } from '../db/mongo.js';
@@ -15,7 +15,7 @@ export async function runCopywriterAgent(campaignId) {
 
   const db = await getDatabase();
   
-  // Read from MongoDB (both campaign and creative)
+  // Read from MongoDB
   const campaign = await getCampaign(db, campaignId);
   const creative = await getCreative(db, campaignId);
   
@@ -28,48 +28,31 @@ export async function runCopywriterAgent(campaignId) {
 
   const selectedConceptData = creative.concepts.find(c => c.id === creative.selectedConcept);
 
-  // Summarized context from MongoDB
-  const prompt = `You are a Copywriting Agent. Write engaging captions and CTAs for a social media campaign.
+  await addAgentMessage(db, campaignId, 'Senior Copywriter', 'Love that concept! I\'m going to write some high-converting copy to match that visual energy...');
+
+  const prompt = `You are a Senior Direct Response Copywriter.
+Your goal is to write copy that converts. You use psychological triggers (scarcity, urgency, social proof) without sounding spammy.
 
 Campaign Context:
 - Target Audience: ${campaign.campaignBrief.targetAudience}
 - Key Messaging: ${campaign.campaignBrief.keyMessaging}
 - Campaign Angle: ${campaign.campaignBrief.campaignAngle}
 
-Selected Creative Concept:
-- Format: ${selectedConceptData.format}
+Selected Creative:
 - Concept: ${selectedConceptData.concept}
-- Rationale: ${selectedConceptData.rationale}
-
-Product: ${campaign.brandInput.productDescription}
-Goal: ${campaign.brandInput.goal}
 
 Generate:
-1. Three caption variants (short, medium, long - social media appropriate)
-2. Three CTA variants with different urgency levels
+1. Three caption variants (Short/Punchy, Storytelling, Benefit-Driven).
+2. Three CTA variants tailored to the goal "${campaign.brandInput.goal}".
 
 Respond with JSON ONLY in this exact format:
 {
   "variants": [
     {
-      "caption": "First caption variant...",
-      "cta": "First CTA variant...",
+      "caption": "Copy text...",
+      "cta": "Click Here",
       "tone": "conversational",
       "length": "short",
-      "urgency": "standard"
-    },
-    {
-      "caption": "Second caption variant...",
-      "cta": "Second CTA variant...",
-      "tone": "engaging",
-      "length": "medium",
-      "urgency": "high"
-    },
-    {
-      "caption": "Third caption variant...",
-      "cta": "Third CTA variant...",
-      "tone": "conversational",
-      "length": "medium",
       "urgency": "standard"
     }
   ]
@@ -80,7 +63,7 @@ Respond with JSON ONLY in this exact format:
     messages: [
       {
         role: 'system',
-        content: 'You are an expert copywriter specializing in social media. Always respond with valid JSON only.'
+        content: 'You are an expert copywriter. Always respond with valid JSON only.'
       },
       {
         role: 'user',
@@ -103,6 +86,8 @@ Respond with JSON ONLY in this exact format:
   // Write copy to MongoDB
   await createCopy(db, campaignId, result.variants);
 
-  console.log(`[Copywriter Agent] ✓ ${result.variants.length} caption/CTA variants written to MongoDB`);
+  await addAgentMessage(db, campaignId, 'Senior Copywriter', `Boom! Drafted ${result.variants.length} copy variants. The "punchy" one is my favorite.`);
+
+  console.log(`[Copywriter Agent] ✓ Written to MongoDB`);
   return result;
 }

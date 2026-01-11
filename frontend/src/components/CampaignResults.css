@@ -266,10 +266,24 @@ h3 {
   margin-bottom: 0.75rem;
 }
 
-.brief-section p {
-  margin: 0;
+.brief-section.highlight {
+  background: var(--info-bg);
+  border-color: var(--info);
+  margin-top: 1.5rem;
+}
+
+.question-text {
+  font-weight: 500;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+  font-style: italic;
+}
+
+.answer-text {
+  margin-top: 0.5rem;
   color: var(--text-primary);
-  line-height: 1.7;
+  border-top: 1px dashed var(--border-color);
+  padding-top: 0.5rem;
 }
 
 /* Creative Cards */

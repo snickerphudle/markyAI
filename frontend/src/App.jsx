@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { CampaignForm } from './components/CampaignForm';
 import { CampaignResults } from './components/CampaignResults';
 import { Dashboard } from './components/Dashboard';
+import { AgentChat } from './components/AgentChat';
 import { apiClient } from './api/client';
 import './App.css';
 
 function App() {
-  const [view, setView] = useState('dashboard'); // 'dashboard', 'create', 'results'
+  const [view, setView] = useState('dashboard'); // 'dashboard', 'create', 'orchestrating', 'results'
   const [campaignData, setCampaignData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -33,9 +34,10 @@ function App() {
     setCampaignData(null);
 
     try {
+      // Phase 1: Start creation (returns immediately with campaignId)
       const result = await apiClient.createCampaign(formData);
       setCampaignData(result);
-      setView('results');
+      setView('orchestrating');
     } catch (err) {
       setError(err.message || 'Failed to create campaign. Please try again.');
       console.error('Campaign creation error:', err);
@@ -44,14 +46,17 @@ function App() {
     }
   };
 
+  const handleOrchestrationComplete = (fullCampaignData) => {
+    // Merge or set the full data
+    setCampaignData(prev => ({ ...prev, ...fullCampaignData, campaignId: prev.campaignId }));
+    setView('results');
+  };
+
   const handleViewCampaign = async (campaignId) => {
     setIsLoading(true);
     setError(null);
     try {
       const data = await apiClient.getCampaign(campaignId);
-      // Map the API response to the expected format if needed
-      // The API returns { campaign: {...}, creative: {...}, ... }
-      // But we also need the campaignId at the top level for the component
       setCampaignData({ ...data, campaignId });
       setView('results');
     } catch (err) {
@@ -98,24 +103,14 @@ function App() {
               ← Back to Dashboard
             </button>
             <CampaignForm onSubmit={handleCreateCampaign} isLoading={isLoading} />
-            
-            {isLoading && (
-              <div className="loading-overlay">
-                <div className="loading-content">
-                  <div className="loading-spinner"></div>
-                  <h3>Creating Your Campaign...</h3>
-                  <p>This may take 30-60 seconds as our AI agents work together:</p>
-                  <ul className="loading-steps">
-                    <li>📋 Campaign Strategist - Creating brief...</li>
-                    <li>🎨 Creative Agent - Generating concepts...</li>
-                    <li>🖼️ Asset Generator - Creating visual assets...</li>
-                    <li>✍️ Copywriter - Writing captions...</li>
-                    <li>💰 Media Buyer - Negotiating deals...</li>
-                  </ul>
-                </div>
-              </div>
-            )}
           </div>
+        )}
+
+        {view === 'orchestrating' && campaignData && (
+          <AgentChat 
+            campaignId={campaignData.campaignId} 
+            onComplete={handleOrchestrationComplete}
+          />
         )}
 
         {view === 'results' && campaignData && (

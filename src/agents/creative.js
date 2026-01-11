@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { getCampaign } from '../models/Campaign.js';
+import { getCampaign, addAgentMessage } from '../models/Campaign.js';
 import { createCreative, updateSelectedCreative, getCreative } from '../models/Creative.js';
 import { getDatabase } from '../db/mongo.js';
 
@@ -14,50 +14,45 @@ export async function runCreativeAgent(campaignId) {
 
   const db = await getDatabase();
   
-  // Read campaign brief from MongoDB (not direct context passing)
+  // Read campaign brief from MongoDB
   const campaign = await getCampaign(db, campaignId);
   if (!campaign || !campaign.campaignBrief) {
     throw new Error(`Campaign brief not found for ${campaignId}`);
   }
 
-  const { brandInput, campaignBrief } = campaign;
+  const { brandInput, campaignBrief, userAnswer } = campaign;
+
+  await addAgentMessage(db, campaignId, 'Creative Director', `Thanks Strategist! I'm reviewing the brief and the user's input: "${userAnswer || 'N/A'}". Time to brainstorm some visual hooks...`);
 
   // Prepare summarized context
-  const prompt = `You are a Creative Agent. Generate 3 carousel ad concepts for a marketing campaign.
+  const prompt = `You are an Award-Winning Creative Director.
+Your goal is to translate a strategic brief into scroll-stopping visual concepts.
 
 Campaign Context (from Strategist):
 - Target Audience: ${campaignBrief.targetAudience}
 - Positioning: ${campaignBrief.positioning}
 - Campaign Angle: ${campaignBrief.campaignAngle}
 - Key Messaging: ${campaignBrief.keyMessaging}
+- Client Feedback/Clarification: ${userAnswer || 'None'}
 
 Product: ${brandInput.productDescription}
 Goal: ${brandInput.goal}
 
-Generate 3 carousel creative concepts. Each should be:
-- A clear, visual concept description for an Instagram/Facebook carousel ad (e.g., "Carousel showing before/after transformation", "Carousel highlighting key product features", "Carousel telling the brand story")
-- A brief rationale (1 sentence) for why this carousel concept works for the target audience and goal
-
-Then select the BEST carousel concept and explain why it's most likely to achieve the goal.
+Task:
+1. Generate 3 distinct Instagram Carousel concepts. Each must differ significantly in visual style and narrative approach.
+2. Ensure the "hook" (first slide) is visually arresting.
+3. Select the single best concept that aligns with the campaign angle and client feedback.
 
 Respond with JSON ONLY in this exact format:
 {
   "concepts": [
     {
-      "concept": "Detailed description of carousel concept 1...",
-      "rationale": "Why this works..."
-    },
-    {
-      "concept": "Detailed description of carousel concept 2...",
-      "rationale": "Why this works..."
-    },
-    {
-      "concept": "Detailed description of carousel concept 3...",
-      "rationale": "Why this works..."
+      "concept": "Detailed visual description of the carousel flow (Slide 1, Slide 2, etc.)...",
+      "rationale": "Why this visual approach works for this audience..."
     }
   ],
   "selectedConceptId": 1,
-  "selectionRationale": "Why concept 1 is best for achieving the goal..."
+  "selectionRationale": "Detailed reason why this concept wins..."
 }`;
 
   const completion = await openai.chat.completions.create({
@@ -85,64 +80,31 @@ Respond with JSON ONLY in this exact format:
     throw new Error(`Failed to parse creative response as JSON: ${responseText}`);
   }
 
-  // Validate result structure
-  if (!result.concepts || !Array.isArray(result.concepts) || result.concepts.length === 0) {
-    throw new Error(`Invalid creative response: no concepts generated`);
-  }
-
-  if (result.concepts.length < 3) {
-    console.warn(`[Creative Agent] Warning: Only ${result.concepts.length} concepts generated (expected 3)`);
-  }
-
-  // Ensure all concepts are set to carousel format (for hackathon - carousel only)
+  // Ensure all concepts are set to carousel format
   result.concepts = result.concepts.map(concept => ({
     ...concept,
     format: 'carousel'
   }));
 
-  // Validate selectedConceptId
-  if (!result.selectedConceptId || (typeof result.selectedConceptId !== 'number' && typeof result.selectedConceptId !== 'string')) {
-    console.warn(`[Creative Agent] Warning: Invalid selectedConceptId: ${result.selectedConceptId}, defaulting to concept 1`);
-    result.selectedConceptId = 1;
-  }
+  // Assign IDs if missing
+  result.concepts.forEach((c, idx) => {
+    if (!c.id) c.id = idx + 1;
+  });
 
-  // Ensure selectedConceptId is within valid range (1 to number of concepts)
-  const selectedId = Number(result.selectedConceptId);
-  if (selectedId < 1 || selectedId > result.concepts.length) {
-    console.warn(`[Creative Agent] Warning: selectedConceptId ${selectedId} out of range (1-${result.concepts.length}), defaulting to concept 1`);
-    result.selectedConceptId = 1;
-  }
+  // Validate selectedConceptId
+  const selectedId = Number(result.selectedConceptId) || 1;
 
   // Write concepts to MongoDB
-  const createdCreative = await createCreative(db, campaignId, result.concepts);
-  console.log(`[Creative Agent] Created ${result.concepts.length} concepts with IDs:`, createdCreative.concepts.map(c => c.id));
+  await createCreative(db, campaignId, result.concepts);
 
-  // Update with selected concept (using the validated ID)
-  const validSelectedId = Number(result.selectedConceptId);
-  try {
-    await updateSelectedCreative(db, campaignId, validSelectedId, result.selectionRationale || 'Selected by Creative Agent');
-    
-    // Verify the update was successful
-    const updatedCreative = await getCreative(db, campaignId);
-    if (!updatedCreative) {
-      throw new Error(`Failed to retrieve updated creative document for ${campaignId}`);
-    }
-    
-    if (updatedCreative.selectedConcept !== validSelectedId) {
-      console.error(`[Creative Agent] Error: Failed to set selectedConcept. Expected: ${validSelectedId}, Got: ${updatedCreative.selectedConcept}`);
-      console.error(`[Creative Agent] Full creative document:`, JSON.stringify(updatedCreative, null, 2));
-      throw new Error(`Selected concept verification failed. Expected ID ${validSelectedId} but got ${updatedCreative.selectedConcept}`);
-    }
-    
-    console.log(`[Creative Agent] ✓ ${result.concepts.length} concepts generated, concept ${validSelectedId} selected and verified in MongoDB`);
-  } catch (updateError) {
-    console.error(`[Creative Agent] Error updating selected concept:`, updateError.message);
-    console.error(`[Creative Agent] Stack trace:`, updateError.stack);
-    throw new Error(`Failed to update selected creative concept: ${updateError.message}`);
-  }
+  // Update with selected concept
+  await updateSelectedCreative(db, campaignId, selectedId, result.selectionRationale || 'Selected by Creative Agent');
+  
+  await addAgentMessage(db, campaignId, 'Creative Director', `I've sketched out ${result.concepts.length} concepts. I'm selecting Concept #${selectedId} because it perfectly captures the campaign angle.`);
 
+  console.log(`[Creative Agent] ✓ Concepts generated and selected`);
   return {
     ...result,
-    selectedConceptId: validSelectedId
+    selectedConceptId: selectedId
   };
 }

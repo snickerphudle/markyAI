@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { getCampaign } from '../models/Campaign.js';
+import { getCampaign, addAgentMessage } from '../models/Campaign.js';
 import { 
   logTransactionEvent, 
   createTransactionSummary,
@@ -36,6 +36,8 @@ export async function runMediaBuyerAgent(campaignId) {
 
   // STEP 1: DISCOVER available services
   console.log('[Media Buyer] Discovering available media services...');
+  await addAgentMessage(db, campaignId, 'Media Buyer', 'I\'m scanning the media marketplace to find the best placements for your budget...');
+  
   const services = discoverMediaServices();
   await logTransactionEvent(db, campaignId, {
     type: 'discover',
@@ -88,6 +90,7 @@ Respond with JSON ONLY:
   }
 
   console.log(`[Media Buyer] Selected service: ${decision.selectedServiceId} (${decision.rationale})`);
+  await addAgentMessage(db, campaignId, 'Media Buyer', `Found a great match: ${decision.selectedServiceId}. It offers the best reach for our target audience. Requesting a quote...`);
 
   // STEP 3: GET QUOTE
   console.log('[Media Buyer] Requesting quote from marketplace...');
@@ -115,6 +118,7 @@ Respond with JSON ONLY:
   // Agent decides whether to negotiate based on quote vs budget
   if (quote.quotedPrice > budget) {
     console.log('[Media Buyer] Quote exceeds budget. Attempting negotiation...');
+    await addAgentMessage(db, campaignId, 'Media Buyer', `Quote came in a bit high ($${quote.quotedPrice}). I'm going to negotiate with them to get it under our $${budget} budget...`);
     
     // Simple negotiation: try 10% discount from quote
     const counterOffer = Math.round(quote.quotedPrice * 0.9);
@@ -209,6 +213,12 @@ Respond with JSON ONLY:
   const auditTrail = await getTransactionHistory(db, campaignId);
 
   console.log(`[Media Buyer Agent] ✓ Transaction ${paymentResult.success ? 'completed' : 'failed'}. Audit trail: ${auditTrail.length} events logged`);
+
+  if (paymentResult.success) {
+    await addAgentMessage(db, campaignId, 'Media Buyer', `Deal closed! I secured ${quote.finalImpressions || quote.estimatedImpressions} estimated impressions for $${quote.quotedPrice}.`);
+  } else {
+    await addAgentMessage(db, campaignId, 'Media Buyer', 'We hit a snag with the payment processing. I\'ve logged the details for review.');
+  }
 
   return {
     summary,
