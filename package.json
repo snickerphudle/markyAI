@@ -1,7 +1,7 @@
 {
-  "name": "marky-ai",
+  "name": "lifedeck",
   "version": "1.0.0",
-  "description": "Autonomous Marketing Team - MongoDB Agentic Orchestration Hackathon MVP",
+  "description": "Cozy quote collecting app",
   "main": "src/index.js",
   "type": "module",
   "scripts": {
@@ -20,10 +20,10 @@
     "openai": "^4.28.0"
   },
   "keywords": [
-    "ai",
-    "agents",
-    "mongodb",
-    "marketing"
+    "quotes",
+    "react",
+    "vite",
+    "local-first"
   ],
   "author": "",
   "license": "MIT"
