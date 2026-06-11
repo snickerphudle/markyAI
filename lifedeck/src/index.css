@@ -1,0 +1,75 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-cream: #faf6f0;
+  --color-cream-dark: #f0e8dc;
+  --color-parchment: #fffdf9;
+  --color-ink: #3d2e24;
+  --color-ink-soft: #6b5a4e;
+  --color-ink-muted: #9a8b7e;
+  --color-terracotta: #c4714a;
+  --color-terracotta-dark: #a85a38;
+  --color-sage: #7a9b76;
+  --color-sage-light: #e8f0e6;
+  --color-gold: #c9a227;
+  --color-gold-light: #f5ecd4;
+  --color-rose: #d4847a;
+  --color-shadow: rgba(61, 46, 36, 0.08);
+  --color-shadow-deep: rgba(61, 46, 36, 0.16);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --transition: 0.2s ease;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-cream);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
