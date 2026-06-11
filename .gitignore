@@ -8,6 +8,10 @@ frontend/dist/
 frontend/.vite/
 frontend/node_modules/
 
+# LifeDeck
+lifedeck/dist/
+lifedeck/node_modules/
+
 # IDE
 .vscode/
 .idea/
